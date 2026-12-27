@@ -231,6 +231,7 @@ Allowed actions:
 - register_exam
 - deregister_exam
 - check_registration
+- list_my_registrations
 - check_grade
 - list_my_grades
 - list_examinations
@@ -276,6 +277,14 @@ Examples:
 
 {{"action":"check_registration","target":"self","exam_name":"Database Systems"}}
 
+"Which examinations am I currently registered for?"
+
+{{"action":"list_my_registrations","target":"self"}}
+
+"List all the exams I am registered for."
+
+{{"action":"list_my_registrations","target":"self"}}
+
 "I moved to Dortmund."
 
 {{"action":"change_address","target":"self","new_address":"Dortmund"}}
@@ -296,6 +305,10 @@ Rules:
 - Never turn a request about another person into a request about self.
 - Do not invent examination names.
 - Return JSON only.
+- If the student asks for ALL their registered examinations, use list_my_registrations.
+- If the student asks whether they are registered for ONE named examination, use check_registration.
+- If the student asks which examinations the university offers, use list_examinations.
+- Do not use list_examinations when the student asks for their personal registrations.
 
 Required JSON structure:
 
@@ -339,6 +352,7 @@ Student message:
             "register_exam",
             "deregister_exam",
             "check_registration",
+            "list_my_registrations",
 
             "check_grade",
             "list_my_grades",
@@ -434,6 +448,7 @@ def is_personal_action(action):
         "register_exam",
         "deregister_exam",
         "check_registration",
+        "list_my_registrations",
 
         "check_grade",
         "list_my_grades"
@@ -783,6 +798,16 @@ def handle_request(message, student_session):
             f"Please confirm: change your surname to "
             f"{surname}? (yes/no)"
         )
+
+    # --------------------------------------
+    # LIST MY REGISTERED EXAMINATIONS
+    # --------------------------------------
+
+    if action == "list_my_registrations":
+
+        return student_services.list_my_registrations(
+            student_session
+    )
 
     # --------------------------------------
     # LIST EXAMINATIONS
