@@ -31,7 +31,7 @@ def ask_qwen(message):
 
 
 # Test the connection
-answer = ask_qwen("Hello! What can you help me with?")
-
-print("Qwen says:")
-print(answer)
+if __name__ == "__main__":
+    answer = ask_qwen("Hello! What can you help me with?")
+    print("Qwen says:")
+    print(answer)

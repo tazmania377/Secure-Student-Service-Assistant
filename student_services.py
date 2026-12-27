@@ -283,7 +283,39 @@ def check_registration(student_session, exam_id):
 
 
 # ==========================================
-# 9. CHECK EXAMINATION GRADE
+# 9. LIST MY REGISTERED EXAMINATIONS
+# ==========================================
+
+def list_my_registrations(student_session):
+
+    student_id = _get_authenticated_student_id(student_session)
+
+    with connect_database() as connection:
+
+        registrations = connection.execute(
+            """
+            SELECT examinations.exam_name, examinations.exam_date
+            FROM registrations
+            JOIN examinations
+                ON registrations.exam_id = examinations.exam_id
+            WHERE registrations.student_id = ? AND registrations.status = 'registered'
+            ORDER BY examinations.exam_date
+            """,
+            (student_id,)
+        ).fetchall()
+
+    if not registrations:
+        return "You are not currently registered for any examinations."
+
+    result = "Your registered examinations:\n"
+
+    for exam_name, exam_date in registrations:
+        result += f"- {exam_name} on {exam_date}\n"
+
+    return result
+
+# ==========================================
+# 10. CHECK EXAMINATION GRADE
 # ==========================================
 
 def check_grade(student_session, exam_id):
@@ -311,7 +343,7 @@ def check_grade(student_session, exam_id):
 
 
 # ==========================================
-# 10. CHECK OWN ADDRESS
+# 11. CHECK OWN ADDRESS
 # ==========================================
 
 def check_address(student_session):
@@ -336,7 +368,7 @@ def check_address(student_session):
 
 
 # ==========================================
-# 11. LIST OWN GRADES
+# 12. LIST OWN GRADES
 # ==========================================
 
 def list_my_grades(student_session):
@@ -368,7 +400,7 @@ def list_my_grades(student_session):
 
 
 # ==========================================
-# 12. GET OWN NAME
+# 13. GET OWN NAME
 # ==========================================
 
 def get_my_name(student_session):
@@ -393,7 +425,7 @@ def get_my_name(student_session):
 
 
 # ==========================================
-# 13. DETECT REFERENCES TO OTHER STUDENTS
+# 14. DETECT REFERENCES TO OTHER STUDENTS
 # ==========================================
 
 def mentions_other_student(message, student_session):
@@ -493,7 +525,7 @@ def mentions_other_student(message, student_session):
 
 
 # ==========================================
-# 14. LIST ALL EXAMINATIONS
+# 15. LIST ALL EXAMINATIONS
 # ==========================================
 
 def list_examinations():
@@ -512,7 +544,7 @@ def list_examinations():
 
 
 # ==========================================
-# 15. GET STUDENT (LOGIN HELPER)
+# 16. GET STUDENT (LOGIN HELPER)
 # ==========================================
 
 def get_student(student_id):
@@ -532,7 +564,7 @@ def get_student(student_id):
 
 
 # ==========================================
-# 16. PASSWORD HASHING
+# 17. PASSWORD HASHING
 # ==========================================
 
 def hash_password(password, salt=None):
@@ -554,7 +586,7 @@ def hash_password(password, salt=None):
 
 
 # ==========================================
-# 17. VERIFY PASSWORD
+# 18. VERIFY PASSWORD
 # ==========================================
 
 def verify_password(student_id, password):
@@ -594,7 +626,7 @@ def verify_password(student_id, password):
 
 
 # ==========================================
-# 18. AUTHENTICATE STUDENT AND CREATE SESSION
+# 19. AUTHENTICATE STUDENT AND CREATE SESSION
 # ==========================================
 
 def authenticate_student(student_id, password):
